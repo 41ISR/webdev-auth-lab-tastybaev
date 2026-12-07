@@ -1,26 +1,50 @@
-const ItemCard = ({ imageUrl }) => {
+import { Link } from "react-router-dom"
+
+const ItemCard =  
+     ({
+        id,
+        imageUrl,
+        title,
+        description,
+        price,
+        highestBid,
+        bidCount,
+        status,
+        seller,
+    }) => {
+
+
     return (
+        <Link 
+        to={`/item/${id}`}
+        style={{textDecoration: "none", "color": "inherit", display: "block"}}>
         <div className="item-card">
-            <img src={imageUrl} className="item-image" />
+            {imageUrl && <img src={imageUrl} alt ={title} className="item-image" />}
             <div className="item-content">
-                <span className="status-badge status-active">Активное</span>
-                <h3 className="item-title">Название</h3>
-                <p className="item-description">Описание</p>
+                <span className={`status-badge status-${status || "active"}`}>
+                    {status === "closed"? "Завершено": "Активное"}
+                    </span>
+            <h3 className="item-title">{title}</h3>
+                <p className="item-description">{description}</p>
                 <div className="item-footer">
                     <div>
-                        <div className="item-price">5000 Р</div>
+                        <div className="item-price">{price} ₽</div>
                         <div className="bid-info">
-                            5000 P
-                            <span className="bid-count">2</span>
+                            {highestBid ? `${highestBid} ₽`: "Ставок нет"}
+                            {bidCount !== undefined&& (
+                            <span className="bid-count">{bidCount}</span>
+                            )}
                         </div>
                     </div>
                     <div className="item-meta">
-                        <span className="item-seller">Продавец: Пользователь</span>
+                        <span className="item-seller">Продавец: {seller?.username || seller || "Пользователь"}</span>
                     </div>
                 </div>
             </div>
         </div>
+        </Link>
     )
 }
+
 
 export default ItemCard

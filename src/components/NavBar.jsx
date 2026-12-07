@@ -1,6 +1,9 @@
 import { Link } from 'react-router-dom'
+import { useUserStore } from '../store/useUserStore'
 
 const NavBar = () => {
+    const session = useUserStore((state) => state.session)
+
     return (
         <div className="container">
             <header>
@@ -13,17 +16,25 @@ const NavBar = () => {
                         <li>
                             <Link to={'/'}>Домой</Link>
                         </li>
-                        <li>
-                            <Link to={'/login'}>Войти</Link>
-                        </li>
-                        <>
+                        
+                        {session ? (<>
                             <li>
                                 <Link to={'/create-item'}>Создать товар</Link>
                             </li>
+
+                            <li>
+                                <Link to ={'/bids'}>Мои ставки</Link>
+                            </li>
+
                             <li>
                                 <Link to={'/logout'}>Выйти</Link>
                             </li>
                         </>
+                        ) : (
+                            <li>
+                            <Link to={'/login'}>Войти</Link>
+                            </li>
+                        )}
                     </ul>
                 </nav>
             </header>

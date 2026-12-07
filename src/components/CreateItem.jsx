@@ -1,15 +1,49 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import Input from './Input'
+import { useState } from 'react'
+import { useItemStore } from '../store/useItemStore'
+import { api } from '../api/api'
+import { getErrorMessage } from '../utils/getErrorMessage'
 
 const CreateItem = () => {
+    const [error, setError] = useState(null)
+    const navigate =useNavigate()
+    const getItems=useItemStore((state) =>state.getItems)
+
+    const handleSubmit = async (e) =>{
+        e.preventDefault()
+        setError(null)
+    
+
+    const item = {
+        title: e.target.title.value,
+        description: e.target.description.value,
+        price: Number(e.target.price.value),
+    }
+
+     const imageUrl = e.target.imageUrl.value.trim()
+     if (imageUrl) {
+        item.imageUrl = imageUrl
+     }
+
+     try {
+        await api.sendItems(item)
+        await getItems()
+        navigate('/')
+     } catch (err) {
+        setError(getErrorMessage(err))
+     }
+
+    }
     return (
         <div className="container">
             <div className="page-header">
                 <h1>Создать новый товар</h1>
             </div>
-
+    
             <div className="form-container">
-                <form id="create-item-form">
+                {error && <div className='alert alert-error active'>{error}</div>}
+                <form id="create-item-form" onSubmit={handleSubmit}>
                     <div className="form-group">
                         <label className="form-label">
                             Название товара <span className="required">*</span>

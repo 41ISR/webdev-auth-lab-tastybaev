@@ -1,8 +1,45 @@
+import { useState } from 'react'
 import Button from '../components/Button'
 import Input from '../components/Input'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { useUserStore } from '../store/useUserStore'
+import { api } from '../api/api'
+import { getErrorMessage } from '../utils/getErrorMessage'
 
 const Register = () => {
+
+    const [error, setError] = useState(null)
+    const setSession = useUserStore((state) => state.setSession)
+    const navigate = useNavigate()
+
+    const handleSubmit = async (e) => {
+        e.preventDefault()
+        setError(null)
+
+        if (e.target.password.value !== e.target.password2.value){
+            setError("Пароли не совпадают")
+            return
+        }
+    
+
+    const user = {
+        username: e.target.username.value,
+        password: e.target.password.value,
+    }
+
+    if (e.target.email.value.trim()){
+        user.email = e.target.email.value.trim()
+    }
+
+    try {
+        const session =await api.registerUser(user)
+        setSession(session)
+        navigate('/')
+    } catch (err) {
+        setError(getErrorMessage(err))
+    }
+}
+
     return (
         <div className="container">
             <div className="auth-container">
@@ -12,11 +49,12 @@ const Register = () => {
                     <p className="auth-subtitle">Создайте новый аккаунт</p>
                 </div>
 
-                <div className="alert alert-error" id="error-alert">
-                    Такое имя пользователя уже занято
-                </div>
-                <div className="auth-error">Ошибка</div>
-                <form id="register-form">
+                {error && (
+                    <div  className='alert alert-error active' id ="error-alert">
+                    {error}
+                    </div>
+                )}
+                <form id="register-form" onSubmit={handleSubmit}>
                     <div className="form-group">
                         <label className="form-label">Имя пользователя</label>
                         <Input
